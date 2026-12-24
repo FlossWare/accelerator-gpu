@@ -216,7 +216,7 @@ class OpenVinoGpuBackend(InferenceBackend):
             finish_reason=finish,
             backend=self.name,
             device='GPU',
+            prompt_tokens=prompt_tokens,
             execution_s=round(time.monotonic() - t0, 6),
-            details={'prompt_tokens': prompt_tokens,
-                     'f32': self.config.f32},
+            details={'f32': self.config.f32},
         )
