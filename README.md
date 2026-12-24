@@ -44,7 +44,30 @@ tests/
   test_gpu_conformance.py   shared backend conformance suite vs stub
                             pipeline + f32/VLM specifics
   test_devices.py           device provider vs fixture sysfs trees
+rpm/                        flossware-ollama-vulkan RPM/DEB packaging
+  SPECS/ SOURCES/           spec + unit/drop-ins (Vulkan enablement)
+  OLLAMA_VERSION            single source of truth for the tracked release
+  README.md                 install instructions + channel documentation
+.github/workflows/
+  rpms.yml                  build + smoke + publish (GitHub Pages primary,
+                            packagecloud best-effort)
+  upstream-check.yml        daily ollama release tracker -> auto-rebuild
 ```
+
+## Packages — the live dnf/apt channel
+
+`flossware-ollama-vulkan` (upstream ollama with the Vulkan backend —
+CPU+Vulkan runners only, CUDA trees dropped) is built and published from
+this repo for Fedora 44, Debian trixie, and Ubuntu noble. The primary
+channel is GitHub Pages (`flossware.github.io/accelerator-gpu/repo/...`);
+packagecloud.io mirrors it best-effort. A daily `upstream-check` cron
+tracks new ollama releases and rebuilds automatically after a 3-day
+stability wait.
+
+Install and full pipeline documentation:
+[rpm/README.md](rpm/README.md). Packages are currently **unsigned**
+(`gpgcheck=0` / `[trusted=yes]`) — signing is tracked in
+[thinkpad-p1-gen8 #22](https://github.com/FlossWare/thinkpad-p1-gen8/issues/22).
 
 ## Testing
 
@@ -65,10 +88,11 @@ OpenVINO 2026.5 + GenAI stack — see the
 - [x] f32 exactness (both hints) and multimodal (VLM) handling
 - [x] `GpuDeviceProvider` discovery/readiness with reasons
 - [x] Shared conformance suite passing against a stub pipeline
+- [x] `flossware-ollama-vulkan` RPM/DEB packaging + daily upstream
+      tracker moved from thinkpad-p1-gen8 (full history); this repo now
+      owns the live dnf/apt channel
 - [ ] Ollama/Vulkan backend (joins with the adapter migration, #28)
-- [ ] Move `flossware-ollama-vulkan` RPM/DEB packaging here from
-      thinkpad-p1-gen8 — deferred until the published dnf/apt channels
-      can be repointed without breaking installs
+- [ ] Package + repository signing (#22)
 - [ ] Hardware-gated execution tests on the P1 Gen 8 (run on the machine)
 
 ## License
