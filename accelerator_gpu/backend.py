@@ -46,6 +46,30 @@ class GpuConfig:
     max_new_tokens_max: int = 256
 
 
+def load_gpu_pipeline(model_dir: str, f32: bool = False,
+                      multimodal: bool | None = None):
+    """Create the real OpenVINO GenAI GPU pipeline (lazy runtime import).
+
+    Module-level single source of truth for pipeline construction: the
+    backend class and serving stacks that pre-build pipelines share this
+    one path.  Multimodal exports (detected via ``config.json`` unless
+    given) go through VLMPipeline; f32 exactness hints are untested on the
+    VLM path and stay off there.
+    """
+    import openvino_genai as genai   # lazy: hardware + big import
+    if multimodal is None:
+        multimodal = is_multimodal(model_dir)
+    if multimodal:
+        return genai.VLMPipeline(model_dir, device='GPU')
+    props = {}
+    if f32:
+        # BOTH hints are required on this build -- INFERENCE_PRECISION_HINT
+        # alone hits a Paged-Attention block-size error (roadmap M2).
+        props = {'INFERENCE_PRECISION_HINT': 'f32',
+                 'KV_CACHE_PRECISION': 'f32'}
+    return genai.LLMPipeline(model_dir, device='GPU', **props)
+
+
 def is_multimodal(model_dir: str) -> bool:
     """True when the IR is a vision-language export (needs VLMPipeline)."""
     try:
@@ -181,6 +205,16 @@ class OpenVinoGpuBackend(InferenceBackend):
             self._tokenizer = self._get_pipeline().get_tokenizer()
         return self._tokenizer
 
+    def warm_up(self) -> None:
+        """Load the pipeline and tokenizer eagerly.
+
+        Serving stacks call this at startup so a bad model directory or
+        broken runtime fails fast (and startup time is measurable) instead
+        of surfacing on the first request.
+        """
+        self._get_pipeline()
+        self._get_tokenizer()
+
     def _gpu_props(self) -> dict:
         # Exactness mode: BOTH hints are required on this build --
         # INFERENCE_PRECISION_HINT alone hits a Paged-Attention block-size
@@ -191,13 +225,7 @@ class OpenVinoGpuBackend(InferenceBackend):
         return {}
 
     def _load_real_pipeline(self):
-        import openvino_genai as genai   # lazy: hardware + big import
-        model_dir = self._model_dir
-        if is_multimodal(model_dir):
-            # f32 exactness hints are untested on the VLM path; leave off.
-            return genai.VLMPipeline(model_dir, device='GPU')
-        return genai.LLMPipeline(model_dir, device='GPU',
-                                 **self._gpu_props())
+        return load_gpu_pipeline(self._model_dir, f32=self.config.f32)
 
     def _build_result(self, request: InferenceRequest, text: str,
                       t0: float) -> InferenceResult:

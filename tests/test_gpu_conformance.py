@@ -181,5 +181,92 @@ class MultimodalDetectionTests(unittest.TestCase):
         self.assertTrue(caps.extra['multimodal'])
 
 
+class WarmUpTests(unittest.TestCase):
+    def test_warm_up_loads_pipeline_and_tokenizer_eagerly(self):
+        loads = []
+
+        def factory(props):
+            loads.append(props)
+            pipe = StubPipeline()
+            pipe.tokenizer_calls = 0
+            orig = pipe.get_tokenizer
+
+            def counting():
+                pipe.tokenizer_calls += 1
+                return orig()
+            pipe.get_tokenizer = counting
+            return pipe
+
+        backend = make_backend(pipeline_factory=factory)
+        self.assertEqual(loads, [])          # lazy: nothing loaded yet
+        backend.warm_up()
+        self.assertEqual(len(loads), 1)
+        self.assertEqual(loads, [{}])        # default: no f32 hints
+        self.assertEqual(backend._pipeline.tokenizer_calls, 1)
+        backend.warm_up()                    # idempotent
+        self.assertEqual(len(loads), 1)
+
+
+class LoadGpuPipelineTests(unittest.TestCase):
+    """The module-level pipeline constructor: single source of truth for
+    the backend class and serving stacks.  Tested against a faked
+    openvino_genai module -- no hardware."""
+
+    def _fake_genai(self, calls):
+        import types
+
+        class FakePipe:
+            def get_tokenizer(self):
+                return StubTokenizer()
+
+        fake = types.ModuleType('openvino_genai')
+        fake.LLMPipeline = (lambda model_dir, device, **props:
+                            calls.append(('LLM', model_dir, device, props))
+                            or FakePipe())
+        fake.VLMPipeline = (lambda model_dir, device:
+                            calls.append(('VLM', model_dir, device, None))
+                            or FakePipe())
+        return fake
+
+    def test_plain_llm_path_with_f32_sends_both_hints(self):
+        import sys
+        import unittest.mock as mock
+
+        calls = []
+        with mock.patch.dict(sys.modules,
+                             {'openvino_genai': self._fake_genai(calls)}):
+            from accelerator_gpu.backend import load_gpu_pipeline
+            load_gpu_pipeline('/m', f32=True, multimodal=False)
+        self.assertEqual(calls, [('LLM', '/m', 'GPU',
+                                  {'INFERENCE_PRECISION_HINT': 'f32',
+                                   'KV_CACHE_PRECISION': 'f32'})])
+
+    def test_multimodal_uses_vlmpipeline_without_hints(self):
+        import sys
+        import unittest.mock as mock
+
+        calls = []
+        with mock.patch.dict(sys.modules,
+                             {'openvino_genai': self._fake_genai(calls)}):
+            from accelerator_gpu.backend import load_gpu_pipeline
+            load_gpu_pipeline('/m', f32=True, multimodal=True)
+        self.assertEqual(calls, [('VLM', '/m', 'GPU', None)])
+
+    def test_backend_uses_the_module_loader(self):
+        import sys
+        import unittest.mock as mock
+
+        calls = []
+        with mock.patch.dict(sys.modules,
+                             {'openvino_genai': self._fake_genai(calls)}):
+            from accelerator_gpu import GpuConfig, OpenVinoGpuBackend
+            backend = OpenVinoGpuBackend(model_dir='/m', model_name='m',
+                                         config=GpuConfig(f32=True))
+            backend.warm_up()
+        self.assertEqual(calls, [('LLM', '/m', 'GPU',
+                                  {'INFERENCE_PRECISION_HINT': 'f32',
+                                   'KV_CACHE_PRECISION': 'f32'})])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
