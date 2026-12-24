@@ -62,7 +62,7 @@ jobs:
             # The MANIFEST written by publish-gh lists the published
             # filenames. packagecloud is best-effort and NOT probed.
             manifest=$(curl -sf \
-              "https://flossware.github.io/thinkpad-p1-gen8/repo/MANIFEST") || manifest=""
+              "https://flossware.github.io/accelerator-gpu/repo/MANIFEST") || manifest=""
             expected_deb="apt/flossware-ollama-vulkan_${CURRENT}-2_amd64.deb"
             expected_rpm="yum/flossware-ollama-vulkan-${CURRENT}-2.fc44.x86_64.rpm"
             have_deb=0; have_rpm=0

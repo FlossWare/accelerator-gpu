@@ -1,3 +1,8 @@
+> **Channel transition (2026-12-24):** packaging moved to this repo from
+> thinkpad-p1-gen8. The previous channel
+> (`flossware.github.io/thinkpad-p1-gen8/repo/...`) is **frozen at
+> 0.40.25-2** — update your dnf/apt configs to the baseurls below.
+
 # FlossWare packages (RPM + DEB)
 
 Reproducible packaging of the ThinkPad P1 Gen 8 local-AI stack,
@@ -48,7 +53,7 @@ either; the package is identical.
 sudo tee /etc/yum.repos.d/flossware.repo <<'EOF'
 [flossware]
 name=FlossWare (Vulkan Ollama for the ThinkPad P1 Gen 8)
-baseurl=https://flossware.github.io/thinkpad-p1-gen8/repo/yum/fedora/44/$basearch
+baseurl=https://flossware.github.io/accelerator-gpu/repo/yum/fedora/44/$basearch
 enabled=1
 gpgcheck=0
 EOF
@@ -58,7 +63,7 @@ sudo dnf install flossware-ollama-vulkan
 ### Debian/Ubuntu (GitHub Pages repo)
 
 ```sh
-echo "deb [trusted=yes] https://flossware.github.io/thinkpad-p1-gen8/repo/apt trixie main" | \
+echo "deb [trusted=yes] https://flossware.github.io/accelerator-gpu/repo/apt trixie main" | \
   sudo tee /etc/apt/sources.list.d/flossware.list
 sudo apt update && sudo apt install flossware-ollama-vulkan
 ```
@@ -162,7 +167,7 @@ merged):
   the `repo/MANIFEST` filename list the daily self-heal probes, and
   any staged `repo/maven` m2 tree — then pushes them to the
   **gh-pages branch** (served at
-  `https://flossware.github.io/thinkpad-p1-gen8/repo/...`) and
+  `https://flossware.github.io/accelerator-gpu/repo/...`) and
   attaches the binaries to a tagged GitHub Release
   (`pkg-<version>-2`). RPM/deb trees are current-only (wholesale
   replacement keeps them bounded); the maven hook accumulates
@@ -219,13 +224,13 @@ when the packaging branch merges to `main`.
 ## Maven repository (`repo/maven/`)
 
 The gh-pages tree also hosts a plain **m2-layout Maven repository**
-at `https://flossware.github.io/thinkpad-p1-gen8/repo/maven`
+at `https://flossware.github.io/accelerator-gpu/repo/maven`
 consumable anonymously:
 
 ```xml
 <repository>
   <id>flossware-pages</id>
-  <url>https://flossware.github.io/thinkpad-p1-gen8/repo/maven</url>
+  <url>https://flossware.github.io/accelerator-gpu/repo/maven</url>
 </repository>
 ```
 
