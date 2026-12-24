@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flossware-accelerator-gpu"
+version = "0.1.0"
+description = "Intel GPU (Arc iGPU) backend (OpenVINO GenAI) for the FlossWare accelerator contracts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "FlossWare"}]
+
+# Runtime: only the contracts package + stdlib. openvino / openvino-genai
+# are imported lazily on the machine that owns the GPU (see README).
+dependencies = [
+    "flossware-accelerator @ git+https://github.com/FlossWare/accelerator.git@main",
+]
+
+[project.urls]
+Homepage = "https://github.com/FlossWare/accelerator-gpu"
+Contracts = "https://github.com/FlossWare/accelerator"
+Issue = "https://github.com/FlossWare/thinkpad-p1-gen8/issues/29"
+
+[tool.setuptools.packages.find]
+include = ["accelerator_gpu*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
