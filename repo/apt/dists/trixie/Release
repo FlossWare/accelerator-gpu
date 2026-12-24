@@ -1,0 +1,20 @@
+Architectures: amd64
+Components: main
+Date: Thu, 24 Dec 2026 07:08:22 +0000
+Suite: trixie
+MD5Sum:
+ 2f7c0ef50fad4e98f7ef2bb8f28fef71               90 Release
+ 67b900326a4b91a0696d4773333fb574              794 main/binary-amd64/Packages
+ 324667d37493539d5c1fb850c769b71c              540 main/binary-amd64/Packages.gz
+SHA1:
+ b172e74b8a7711bafb4cf22a2cc0a404e17b4e88               90 Release
+ 1b99d1a9dca4df5523d2ebdfbf0bbf2c256105f1              794 main/binary-amd64/Packages
+ 6aeee33b67918d37531278f34e44cb2467e525ab              540 main/binary-amd64/Packages.gz
+SHA256:
+ 4fa0dc8da90303fa0323489199b3886a77ecc6946291ae262b239a6c28973ca9               90 Release
+ 20499ae3912ce3a58fe6fe487750ba334cf1871103c3e50c9d832f1621d24acb              794 main/binary-amd64/Packages
+ 48d459e74025cd1579e65d1957278bcea99e77da864853057979a7fed2e442b3              540 main/binary-amd64/Packages.gz
+SHA512:
+ 78074605266040ce9189f21b3155a5c7c84a3f5af702e948cb5057230fed6209a238ee339d9c68a109c860fbffd7f43adc9209ec31700b0f49058c3da08bd781               90 Release
+ b0e38c81248b641b5273b94e1a83d0b836b413841f6d2bbbc4fe2c3ca50759f125db9c14d5aab6f826e55924cd8989e63e07b035f7da85bc1a1d2fd2975f26ca              794 main/binary-amd64/Packages
+ d68bd8e0c75d8a4d5e2461f78bc75d097289fa56c49a2cabd8e0b8346417518ff03b2dd16e0145316a3be19d804950bff57eca523bf6ba2af5ce5d74c66135e2              540 main/binary-amd64/Packages.gz
